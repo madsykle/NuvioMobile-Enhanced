@@ -2,6 +2,12 @@
 
 Record completed fork-specific changes and upstream syncs here, newest first. Include what changed, why, how it was verified, and any remaining follow-up. This log is for our fork; Git history remains the source of truth for exact diffs.
 
+## 2026-12-21 — Serializd integration plan
+
+- Added `docs/fork/SERIALIZD_PLAN.md` for one-way TV episode watched sync, explicit ratings, and optional diary/backfill stages.
+- Mapped the Nuvio completion and rating paths and checked current Serializd/community integration sources. All local source links resolve.
+- Follow-up: verify Serializd's unofficial write API with a test account and decide the diary and rewatch behavior before implementing the connector.
+
 ## 2026-12-21 — Personal branch and arm64 releases
 
 - Created `madsykle` from the fork's `enhanced` branch, set it as the fork's default branch, and made it the active development branch.
