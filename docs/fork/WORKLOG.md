@@ -13,7 +13,9 @@ Record completed fork-specific changes and upstream syncs here, newest first. In
 - Created `madsykle` from the fork's `enhanced` branch, set it as the fork's default branch, and made it the active development branch.
 - Added a push-triggered GitHub prerelease workflow for one signed arm64-v8a Android APK. Android Gradle now supports opt-in arm64-only builds and a CI version-code override.
 - Created a dedicated release signing key outside the repository and configured GitHub Actions secrets for it. The key and password backup remain on the development device.
-- Verified the workflow YAML and shell syntax and ran `git diff --check`. The first release build remains to be verified in GitHub Actions.
+- Verified the workflow YAML and shell syntax and ran `git diff --check`.
+- [Release `fork-arm64-1`](https://github.com/madsykle/NuvioMobile-Enhanced/releases/tag/fork-arm64-1) succeeded from [Actions run 50767921827](https://github.com/madsykle/NuvioMobile-Enhanced/actions/runs/50767921827). Its single APK is 71,924,277 bytes, versus 257,729,895 bytes for the earlier debug APK.
+- Downloaded the APK and verified `com.madsykle.nuvio`, version code `200001`, only `arm64-v8a` native libraries, and a signing certificate matching the private release key backup. Installation on the device remains unverified.
 
 ## 2026-12-21 — Repeatable Android CI signing
 
