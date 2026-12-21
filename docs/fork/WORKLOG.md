@@ -4,16 +4,16 @@ Record completed fork-specific changes and upstream syncs here, newest first. In
 
 ## 2026-12-21 — Repeatable Android CI signing
 
-- The manual fullDebug workflow restores a stable fork debug key from the `FORK_DEBUG_KEYSTORE_BASE64` repository secret and uploads a named APK artifact.
+- The manual fullDebug workflow restores a stable fork debug key from the `FORK_DEBUG_KEYSTORE_BASE64` repository secret and uploads an APK artifact. The key is backed up outside the repository on the development device.
 - This keeps successive debug APKs signed with the same key so they can update an installed fork debug build.
-- Follow-up: verify an actual GitHub Actions build and installation on Android.
+- [GitHub Actions run 50764447811](https://github.com/madsykle/NuvioMobile-Enhanced/actions/runs/50764447811) succeeded for commit `899c6715d`; the APK artifact uploaded successfully. Installation on Android remains unverified.
 
 ## 2026-12-21 — Separate Android app identity
 
 - Changed the Android release application ID to `com.madsykle.nuvio` and the debug ID to `com.madsykle.nuvio.debug` so both can install separately from upstream builds.
 - Changed Android launcher labels to `Nuvio Madsykle` and `Nuvio Madsykle Dev`, including the Spanish and Bengali resource overrides.
 - Verified the ID and label values, parsed the XML resources, checked that the file provider authority uses `${applicationId}`, and ran `git diff --check`.
-- APK build remains unverified: the Gradle wrapper timed out downloading Gradle 9.8.2.
+- The local Gradle wrapper timed out downloading Gradle 9.8.2. The same fork configuration built successfully in [GitHub Actions run 50764447811](https://github.com/madsykle/NuvioMobile-Enhanced/actions/runs/50764447811).
 - Follow-up: the in-app updater still fetches luqmanfadlli releases, whose APKs will not update this fork's package.
 
 ## 2026-12-21 — Fork setup
