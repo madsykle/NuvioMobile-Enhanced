@@ -1,0 +1,23 @@
+# Fork work log
+
+Record completed fork-specific changes and upstream syncs here, newest first. Include what changed, why, how it was verified, and any remaining follow-up. This log is for our fork; Git history remains the source of truth for exact diffs.
+
+## 2026-12-21 — Repeatable Android CI signing
+
+- The manual fullDebug workflow restores a stable fork debug key from the `FORK_DEBUG_KEYSTORE_BASE64` repository secret and uploads a named APK artifact.
+- This keeps successive debug APKs signed with the same key so they can update an installed fork debug build.
+- Follow-up: verify an actual GitHub Actions build and installation on Android.
+
+## 2026-12-21 — Separate Android app identity
+
+- Changed the Android release application ID to `com.madsykle.nuvio` and the debug ID to `com.madsykle.nuvio.debug` so both can install separately from upstream builds.
+- Changed Android launcher labels to `Nuvio Madsykle` and `Nuvio Madsykle Dev`, including the Spanish and Bengali resource overrides.
+- Verified the ID and label values, parsed the XML resources, checked that the file provider authority uses `${applicationId}`, and ran `git diff --check`.
+- APK build remains unverified: the Gradle wrapper timed out downloading Gradle 9.8.2.
+- Follow-up: the in-app updater still fetches luqmanfadlli releases, whose APKs will not update this fork's package.
+
+## 2026-12-21 — Fork setup
+
+- Set `origin` to `madsykle/NuvioMobile-Enhanced` and `upstream` to `luqmanfadlli/NuvioMobile-Enhanced`; `enhanced` tracks `origin/enhanced`.
+- Added `AGENTS.md` to describe fork development and safe upstream merges. Removed its `.gitignore` rule so the instructions can be tracked in the fork.
+- Verified the remotes and branch tracking with Git; `git diff --check` passed for the tracked-file change.
