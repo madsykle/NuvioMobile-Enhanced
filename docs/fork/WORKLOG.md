@@ -2,6 +2,13 @@
 
 Record completed fork-specific changes and upstream syncs here, newest first. Include what changed, why, how it was verified, and any remaining follow-up. This log is for our fork; Git history remains the source of truth for exact diffs.
 
+## 2026-12-21 — Personal branch and arm64 releases
+
+- Created `madsykle` from the fork's `enhanced` branch, set it as the fork's default branch, and made it the active development branch.
+- Added a push-triggered GitHub prerelease workflow for one signed arm64-v8a Android APK. Android Gradle now supports opt-in arm64-only builds and a CI version-code override.
+- Created a dedicated release signing key outside the repository and configured GitHub Actions secrets for it. The key and password backup remain on the development device.
+- Verified the workflow YAML and shell syntax and ran `git diff --check`. The first release build remains to be verified in GitHub Actions.
+
 ## 2026-12-21 — Repeatable Android CI signing
 
 - The manual fullDebug workflow restores a stable fork debug key from the `FORK_DEBUG_KEYSTORE_BASE64` repository secret and uploads an APK artifact. The key is backed up outside the repository on the development device.

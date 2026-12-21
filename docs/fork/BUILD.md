@@ -1,11 +1,14 @@
 # Build the Android fork
 
-The fork's `enhanced` branch builds a sideloadable debug APK with GitHub Actions. Its package ID is `com.madsykle.nuvio.debug`, so it can coexist with the upstream app.
+`madsykle` is this fork's default development branch. Pushes to it run [Fork ARM64 Release](https://github.com/madsykle/NuvioMobile-Enhanced/actions/workflows/fork-arm64-release.yml), which builds one signed `arm64-v8a` APK and publishes a GitHub prerelease. Install the APK from the fork's [Releases page](https://github.com/madsykle/NuvioMobile-Enhanced/releases). Its package ID is `com.madsykle.nuvio`, separate from upstream Nuvio.
 
-1. Open the fork's [PR Full Debug Build workflow](https://github.com/madsykle/NuvioMobile-Enhanced/actions/workflows/pr-full-debug-build.yml).
-2. Select **Run workflow**, choose `enhanced`, and start the run.
-3. When the run succeeds, open it and download the APK under **Artifacts**. GitHub keeps this artifact for seven days.
+The release signing key is stored as GitHub Actions secrets, with a private backup on the development device at `~/.local/share/nuvio-fork/release-signing/`. Keep that backup safe: Android requires future APKs for the same package to use the same key. The in-app updater still points to upstream releases, so use this fork's Releases page for updates.
 
-From the CLI, run `gh workflow run pr-full-debug-build.yml --repo madsykle/NuvioMobile-Enhanced --ref enhanced`, then use `gh run download RUN_ID --repo madsykle/NuvioMobile-Enhanced -D OUTPUT_DIR` to download the APK.
+## Manual debug build
 
-Manual builds use the `FORK_DEBUG_KEYSTORE_BASE64` repository secret to sign each APK with the same debug key. Keep a private backup of that key: changing it prevents Android from installing a new build over an existing one. The in-app updater still points to upstream releases, so use this workflow for fork updates.
+The [PR Full Debug Build workflow](https://github.com/madsykle/NuvioMobile-Enhanced/actions/workflows/pr-full-debug-build.yml) can still build a debug APK on demand:
+
+1. Select **Run workflow**, choose `madsykle`, and start the run.
+2. When the run succeeds, open it and download the APK under **Artifacts**. GitHub keeps this artifact for seven days.
+
+The debug APK uses `com.madsykle.nuvio.debug`, so it installs separately from the release APK too. Manual debug builds use `FORK_DEBUG_KEYSTORE_BASE64` for repeatable signing. From the CLI, run `gh workflow run pr-full-debug-build.yml --repo madsykle/NuvioMobile-Enhanced --ref madsykle`, then `gh run download RUN_ID --repo madsykle/NuvioMobile-Enhanced -D OUTPUT_DIR`.

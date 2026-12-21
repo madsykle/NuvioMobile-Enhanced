@@ -1,0 +1,134 @@
+name: Fork arm64 release
+
+on:
+  push:
+    branches: [madsykle]
+    paths-ignore:
+      - 'docs/**'
+      - 'AGENTS.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fork-arm64-release
+  cancel-in-progress: false
+
+jobs:
+  android:
+    if: github.repository == 'madsykle/NuvioMobile-Enhanced' && github.ref == 'refs/heads/madsykle'
+    name: Build and release arm64 APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Configure fork signing
+        env:
+          RUNTIME_PROPERTIES_BASE64: ${{ secrets.NUVIO_LOCAL_PROPERTIES_BASE64 }}
+          FORK_RELEASE_KEYSTORE_BASE64: ${{ secrets.FORK_RELEASE_KEYSTORE_BASE64 }}
+          FORK_RELEASE_STORE_PASSWORD: ${{ secrets.FORK_RELEASE_STORE_PASSWORD }}
+          FORK_RELEASE_KEY_PASSWORD: ${{ secrets.FORK_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -eu
+          if [ -z "$FORK_RELEASE_KEYSTORE_BASE64" ] || [ -z "$FORK_RELEASE_STORE_PASSWORD" ] || [ -z "$FORK_RELEASE_KEY_PASSWORD" ]; then
+            echo "Fork release signing secrets are required." >&2
+            exit 1
+          fi
+
+          if [ -n "$RUNTIME_PROPERTIES_BASE64" ]; then
+            printf '%s' "$RUNTIME_PROPERTIES_BASE64" | base64 --decode > local.properties
+          else
+            touch local.properties
+          fi
+          sed -i -E '/^[[:space:]]*(sdk\.dir|NUVIO_RELEASE_(STORE_FILE|STORE_PASSWORD|KEY_ALIAS|KEY_PASSWORD))[[:space:]]*=/d' local.properties
+
+          keystore_path="${RUNNER_TEMP}/fork-release.p12"
+          printf '%s' "$FORK_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
+          chmod 600 "$keystore_path"
+          {
+            printf '\nNUVIO_RELEASE_STORE_FILE=%s\n' "$keystore_path"
+            printf 'NUVIO_RELEASE_STORE_PASSWORD=%s\n' "$FORK_RELEASE_STORE_PASSWORD"
+            printf 'NUVIO_RELEASE_KEY_ALIAS=forkrelease\n'
+            printf 'NUVIO_RELEASE_KEY_PASSWORD=%s\n' "$FORK_RELEASE_KEY_PASSWORD"
+          } >> local.properties
+          chmod 600 local.properties
+
+      - name: Set up Rust for arm64
+        run: |
+          rustup target add aarch64-linux-android
+          cargo install cargo-ndk --locked
+
+      - name: Build arm64 release APK
+        run: |
+          version_code=$((200000 + GITHUB_RUN_NUMBER))
+          base_version="$(sed -n 's/^MARKETING_VERSION=//p' iosApp/Configuration/Version.xcconfig | head -n 1)"
+          test -n "$base_version"
+          ./gradlew :androidApp:assembleFullRelease \
+            -Pnuvio.android.distribution=full \
+            -Pnuvio.ios.distribution=appstore \
+            -Pnuvio.android.arm64Only=true \
+            -Pnuvio.app.versionCode="$version_code" \
+            -Pnuvio.app.versionName="${base_version}-fork.${GITHUB_RUN_NUMBER}" \
+            --stacktrace
+
+      - name: Verify arm64 APK
+        run: |
+          shopt -s nullglob
+          apks=(androidApp/build/outputs/apk/full/release/*.apk)
+          if (( ${#apks[@]} != 1 )) || [[ "${apks[0]}" != *arm64-v8a*.apk ]]; then
+            printf 'Expected one arm64-v8a APK, found: %s\n' "${apks[*]}" >&2
+            exit 1
+          fi
+          mapfile -t packaged_abis < <(unzip -Z1 "${apks[0]}" | sed -n 's|^lib/\([^/]*\)/.*|\1|p' | sort -u)
+          if (( ${#packaged_abis[@]} != 1 )) || [[ "${packaged_abis[0]}" != arm64-v8a ]]; then
+            printf 'Unexpected packaged ABIs: %s\n' "${packaged_abis[*]}" >&2
+            exit 1
+          fi
+          apksigner="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$apksigner"
+          "$apksigner" verify "${apks[0]}"
+          cp "${apks[0]}" "${RUNNER_TEMP}/nuvio-madsykle-arm64-v8a.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/nuvio-madsykle-arm64-v8a.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Publish GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="fork-arm64-${GITHUB_RUN_NUMBER}"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "${RUNNER_TEMP}/nuvio-madsykle-arm64-v8a.apk" \
+              --repo "$GITHUB_REPOSITORY" --clobber
+            exit 0
+          fi
+          version_code=$((200000 + GITHUB_RUN_NUMBER))
+          {
+            printf 'Personal fork build for arm64-v8a Android devices.\n\n'
+            printf 'Source commit: [`%s`](https://github.com/%s/tree/%s)\n' "${GITHUB_SHA:0:12}" "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+            printf 'Android version code: `%s`\n' "$version_code"
+          } > "${RUNNER_TEMP}/release-notes.md"
+          gh release create "$tag" "${RUNNER_TEMP}/nuvio-madsykle-arm64-v8a.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Nuvio Madsykle arm64 #${GITHUB_RUN_NUMBER}" \
+            --notes-file "${RUNNER_TEMP}/release-notes.md" \
+            --prerelease

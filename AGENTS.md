@@ -6,7 +6,7 @@ This checkout is the user's personal fork. Implement requested changes for the f
 
 - `origin`: `madsykle/NuvioMobile-Enhanced` (the user's fork).
 - `upstream`: `luqmanfadlli/NuvioMobile-Enhanced` (the Enhanced repository to sync from).
-- The working branch is `enhanced`, tracking `origin/enhanced`. Verify the current remotes and branch before Git operations; this list records the intended setup.
+- The working branch is `madsykle`, tracking `origin/madsykle`; it is the fork's default branch. Verify the current remotes and branch before Git operations; this list records the intended setup.
 - Android builds use the fork's application IDs in `androidApp/build.gradle.kts`. Preserve those IDs when merging upstream changes so this fork remains separately installable.
 - For Android CI builds or signing changes, follow `docs/fork/BUILD.md`.
 
