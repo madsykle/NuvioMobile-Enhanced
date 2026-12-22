@@ -61,4 +61,4 @@ Record completed fork-specific changes and upstream syncs here, newest first. In
 
 - Diagnosed the installed baseline build's account login failure: its official backend URL and public client key were blank because the build runtime configuration secret was absent.
 - Configured `NUVIO_LOCAL_PROPERTIES_BASE64` using the first-party public discovery document at `https://api.nuvio.tv/.well-known/nuvio`. No account password was used.
-- Started [arm64 rebuild 50977367390](https://github.com/madsykle/NuvioMobile-Enhanced/actions/runs/50977367390); publication and installation pending.
+- Started [arm64 rebuild 50977367390](https://github.com/madsykle/NuvioMobile-Enhanced/actions/runs/50977367390); build succeeded and published fork-arm64-2. Signature verification and ADB install -r succeeded. Confirmed installed versionCode 200002/versionName 1.1.0-beta.9-fork.2 and backend URL presence in the APK. Public auth settings returned HTTP 200 with email auth enabled; actual account sign-in awaits user confirmation.

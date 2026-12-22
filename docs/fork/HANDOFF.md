@@ -19,7 +19,7 @@ Develop a personal Nuvio fork, merge Enhanced upstream changes while preserving 
 
 - [fork-arm64-1](https://github.com/madsykle/NuvioMobile-Enhanced/releases/tag/fork-arm64-1), source `42f5a7c4b`, [successful build](https://github.com/madsykle/NuvioMobile-Enhanced/actions/runs/50767921827).
 - APK: `~/.local/share/nuvio-fork/artifacts/nuvio-madsykle-arm64-v8a.apk`, 71,924,277 bytes. Package `com.madsykle.nuvio`, versionCode `200001`, label Nuvio Madsykle. Only arm64 native libraries; signature matched the private release key backup.
-- This release DOES NOT contain Serializd. Debug package is separately `com.madsykle.nuvio.debug`.
+- Both baseline releases fork-arm64-1 and fork-arm64-2 DO NOT contain Serializd. Debug package is separately `com.madsykle.nuvio.debug`.
 - In-app updater still points to luqmanfadlli releases; use fork release downloads until fixed.
 - Signing keys/backups are outside the repo in `~/.local/share/nuvio-fork/`; secrets are configured in GitHub. Never print their contents. See [build guide](BUILD.md).
 
@@ -48,7 +48,7 @@ Implemented on the validation branch:
 
 See [Serializd plan](SERIALIZD_PLAN.md) for source links. Serializd is TV-only; its write API is unofficial and may change. Base URL currently used: `https://serializd.onrender.com/api`. No user account credentials have been supplied.
 
-Nuvio STOP scrobble can fire at 80%, while actual watched threshold normally defaults to 90%. Completion must use the actual `WatchProgressRepository.upsertPlaybackProgress` decision. The usual watched-provider mirror is skipped on playback completion; WatchingActions callbacks can also be skipped when Trakt owns progress. Respect private viewing, live TV/disc extras exclusions, and per-profile account ownership. IMDb IDs may need TMDB mapping and a configured TMDB key. Baseline fork-arm64-1 lacked account backend configuration, causing Nuvio login to fail. On 2026-12-22, configured NUVIO_LOCAL_PROPERTIES_BASE64 from the first-party public https://api.nuvio.tv/.well-known/nuvio discovery document (backend URL + publishable anonymous key only). Rebuild run 50977367390 was dispatched on madsykle; check its status and install the resulting arm64 APK via adb -r. No user password is required for build configuration.
+Nuvio STOP scrobble can fire at 80%, while actual watched threshold normally defaults to 90%. Completion must use the actual `WatchProgressRepository.upsertPlaybackProgress` decision. The usual watched-provider mirror is skipped on playback completion; WatchingActions callbacks can also be skipped when Trakt owns progress. Respect private viewing, live TV/disc extras exclusions, and per-profile account ownership. IMDb IDs may need TMDB mapping and a configured TMDB key. Baseline fork-arm64-1 lacked account backend configuration, causing Nuvio login to fail. On 2026-12-22, configured NUVIO_LOCAL_PROPERTIES_BASE64 from the first-party public https://api.nuvio.tv/.well-known/nuvio discovery document (backend URL + publishable anonymous key only). Rebuild run 50977367390 succeeded and published fork-arm64-2. APK at ~/.local/share/nuvio-fork/artifacts/fork-arm64-2/nuvio-madsykle-arm64-v8a.apk was signature-verified and installed via adb -r successfully. Installed versionCode 200002/versionName 1.1.0-beta.9-fork.2 confirmed. Public auth settings returned HTTP 200 with email auth enabled; actual account login awaits user confirmation. No user password is required for build configuration.
 
 ## Environment and validation
 
