@@ -69,3 +69,5 @@ Record completed fork-specific changes and upstream syncs here, newest first. In
 - Updated the manual debug workflow to build arm64 only and enabled debug ABI splits when arm64Only is set. Committed/pushed as `fb256c934` on `serializd-integration`.
 - Started [APK build 50979736142](https://github.com/madsykle/NuvioMobile-Enhanced/actions/runs/50979736142). Last checked: in progress at Build fullDebug APK. Signing and Rust setup passed.
 - Handoff contains exact download, verification, ADB install, and launch commands. Pending APK package is `com.madsykle.nuvio.debug`; label Nuvio Madsykle Dev. No Serializd APK is installed yet.
+
+- Build attempt 1 subsequently failed at dependency resolution with HTTP 429 Too Many Requests. Reran the failed job on the same run ID; attempt 2 is pending/running. Do not confuse this with a Kotlin source failure or start a duplicate workflow.
