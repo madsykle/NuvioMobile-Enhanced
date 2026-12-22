@@ -96,10 +96,17 @@ object SerializdTracker : TrackingAuthProvider {
     }
     private fun enqueue(profileId: Int, entry: WatchProgressEntry) = synchronized(lock) {
         ensureLoaded()
-        if (profile != profileId || stored.token == null) return@synchronized
+        val owner = if (profile == profileId) stored else PlatformSerializdAuthPersistence.read(profileId)?.let {
+            runCatching { json.decodeFromString(SerializdStoredAccount.serializer(), it) }.getOrNull()
+        } ?: return@synchronized
+        if (owner.token == null) return@synchronized
         val item = SerializdPendingEpisode(entry.parentMetaId, entry.seasonNumber ?: return@synchronized,
             entry.episodeNumber ?: return@synchronized)
-        if (item.key !in stored.sent && stored.pending.none { it.key == item.key }) save(stored.copy(pending = stored.pending + item))
+        if (item.key !in owner.sent && owner.pending.none { it.key == item.key }) {
+            val next = owner.copy(pending = owner.pending + item)
+            if (profile == profileId) save(next)
+            else PlatformSerializdAuthPersistence.write(profileId, json.encodeToString(SerializdStoredAccount.serializer(), next))
+        }
     }
     private suspend fun flush() = flushMutex.withLock {
         ensureLoaded()
