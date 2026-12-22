@@ -56,3 +56,9 @@ Record completed fork-specific changes and upstream syncs here, newest first. In
 - This installed APK predates Serializd; authenticated connector testing still requires a new APK from `serializd-integration`.
 - Added `docs/fork/HANDOFF.md` with current branch/commits, verified CI and release links, implementation map, known gaps, environment details, and ordered next actions. Updated AGENTS.md to require reading and refreshing the handoff at session boundaries and during long tasks.
 - Documentation whitespace checks passed. Credentials and private logs are excluded from handoff content.
+
+## 2026-12-22 — Nuvio account login configuration
+
+- Diagnosed the installed baseline build's account login failure: its official backend URL and public client key were blank because the build runtime configuration secret was absent.
+- Configured `NUVIO_LOCAL_PROPERTIES_BASE64` using the first-party public discovery document at `https://api.nuvio.tv/.well-known/nuvio`. No account password was used.
+- Started [arm64 rebuild 50977367390](https://github.com/madsykle/NuvioMobile-Enhanced/actions/runs/50977367390); publication and installation pending.
