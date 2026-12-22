@@ -34,15 +34,22 @@ Implemented on the validation branch:
 - `features/watchprogress/WatchProgressCompletionSink.kt` and repository hook: episode completion events, including external playback and profile-switch handling.
 - Registry/bootstrap and Android MainActivity initialization are wired.
 
-[Android Kotlin compilation passed](https://github.com/madsykle/NuvioMobile-Enhanced/actions/runs/50975127512) at `90f3179dd`. No Serializd APK has been built or installed. Login and authenticated watched writes have NOT been tested. iOS compilation has NOT been checked. Ratings, manual watched/unwatched forwarding, diary logging, and history import are NOT implemented.
+[Android Kotlin compilation passed](https://github.com/madsykle/NuvioMobile-Enhanced/actions/runs/50975127512) at `90f3179dd`. Serializd arm64 debug APK build is running at https://github.com/madsykle/NuvioMobile-Enhanced/actions/runs/50979736142 (source fb256c934). After success download the artifact, verify package com.madsykle.nuvio.debug and arm64 ABI, install using adb -r and open Nuvio Madsykle Dev. Installation is user-authorized; account runtime checks remain pending. Login and authenticated watched writes have NOT been tested. iOS compilation has NOT been checked. Ratings, manual watched/unwatched forwarding, diary logging, and history import are NOT implemented.
 
-## Next actions
+## Next actions — active task checkpoint
 
-1. Build a Serializd APK on `serializd-integration` with Actions without publishing a release. `.github/workflows/serializd-check.yml` currently only compiles Kotlin. Existing manual debug workflow can build against this branch but currently produces a universal APK; set arm64 filtering for debug too if using it. Keep a stable debug signing key.
-2. Install that APK with ADB and let the user sign in through the app. Never ask for their password in chat. Verify one completed episode and queue retry behavior.
-3. Review the account/profile lifecycle, completion callback initialization, durable deduplication, and server response handling. Current code is experimental and compile success is not runtime proof.
-4. Implement `TrackingRatingProvider` only after confirming read/update behavior that preserves existing Serializd review text, dates, likes, and spoiler flags. The shared rating API fetches ratings by scope; investigate its fit before adding a provider.
-5. Update work log and this handoff after each meaningful milestone. Merge to `madsykle` only when ready for an automatic prerelease.
+The user explicitly said to BUILD AND INSTALL the Serializd APK. Continue this task through installation; do not just repeat that Serializd is not installed.
+
+1. Check the already-running build: `gh run view 50979736142 --repo madsykle/NuvioMobile-Enhanced --json status,conclusion`. At this checkpoint it is IN PROGRESS in Build fullDebug APK. Source is `fb256c934` on `serializd-integration`. Avoid starting a duplicate build.
+2. If it fails, inspect its log and fix the branch. If successful, download with `gh run download 50979736142 --repo madsykle/NuvioMobile-Enhanced -D "$HOME/.local/share/nuvio-fork/artifacts/serializd-debug-50979736142"`. List the resulting files to find the APK (upload-artifact archive:false may use the filename as artifact name).
+3. Verify the APK using `apksigner verify` and `aapt2 dump badging`. Expected package `com.madsykle.nuvio.debug`, label Nuvio Madsykle Dev, native ABI arm64-v8a. Expected output filename `androidApp-full-arm64-v8a-debug.apk`.
+4. Recheck `adb devices -l`; last observed device is `emulator-5554`, model RMX2001, ARM64. Install the downloaded APK with `adb -s emulator-5554 install -r APK_PATH`. Keep the release app and its data. Open debug app via `adb -s emulator-5554 shell am start -n com.madsykle.nuvio.debug/com.nuvio.app.MainActivity`.
+5. Confirm installed version through dumpsys. Tell user Serializd is under Settings → Tracking in **Nuvio Madsykle Dev**. It is a separate app from the release they just signed into; they may need to log in again. Let user enter credentials privately in the app.
+6. Record the actual artifact, installation outcome, and any runtime errors here and in WORKLOG.md. Then continue authenticated Serializd verification, and later ratings. Do not claim account login or watched writes work until checked.
+
+Build changes at fb256c934: `arm64Only` now enables ABI splits for debug too; manual PR Full Debug Build workflow builds only arm64 Rust target and passes `-Pnuvio.android.arm64Only=true`. It restores the existing stable debug signing key and consumes `NUVIO_LOCAL_PROPERTIES_BASE64`, which now contains valid official Nuvio login configuration. This manual build creates an APK artifact and does not publish a release.
+
+Remaining connector work after install: review account/profile lifecycle and durable deduplication, test a completed episode and retry behavior, and implement TrackingRatingProvider only after confirming updates preserve existing review text, dates, likes and spoiler flags. Diary/history import are not implemented. iOS compilation is unverified. Keep unfinished code off madsykle because code pushes there publish prereleases.
 
 ## Important research and integration details
 

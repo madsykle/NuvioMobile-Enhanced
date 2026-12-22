@@ -62,3 +62,10 @@ Record completed fork-specific changes and upstream syncs here, newest first. In
 - Diagnosed the installed baseline build's account login failure: its official backend URL and public client key were blank because the build runtime configuration secret was absent.
 - Configured `NUVIO_LOCAL_PROPERTIES_BASE64` using the first-party public discovery document at `https://api.nuvio.tv/.well-known/nuvio`. No account password was used.
 - Started [arm64 rebuild 50977367390](https://github.com/madsykle/NuvioMobile-Enhanced/actions/runs/50977367390); build succeeded and published fork-arm64-2. Signature verification and ADB install -r succeeded. Confirmed installed versionCode 200002/versionName 1.1.0-beta.9-fork.2 and backend URL presence in the APK. Public auth settings returned HTTP 200 with email auth enabled; actual account sign-in awaits user confirmation.
+
+## 2026-12-22 — Serializd APK build in progress
+
+- User explicitly requested building and installing Serializd after confirming Nuvio account login works in release fork.2.
+- Updated the manual debug workflow to build arm64 only and enabled debug ABI splits when arm64Only is set. Committed/pushed as `fb256c934` on `serializd-integration`.
+- Started [APK build 50979736142](https://github.com/madsykle/NuvioMobile-Enhanced/actions/runs/50979736142). Last checked: in progress at Build fullDebug APK. Signing and Rust setup passed.
+- Handoff contains exact download, verification, ADB install, and launch commands. Pending APK package is `com.madsykle.nuvio.debug`; label Nuvio Madsykle Dev. No Serializd APK is installed yet.
