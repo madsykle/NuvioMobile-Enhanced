@@ -139,7 +139,7 @@ android {
 
     splits {
         abi {
-            isEnable = buildsReleaseApks
+            isEnable = buildsReleaseApks || arm64Only
             reset()
             if (arm64Only) {
                 include("arm64-v8a")
