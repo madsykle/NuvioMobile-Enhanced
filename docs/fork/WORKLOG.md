@@ -2,6 +2,13 @@
 
 Record completed fork-specific changes and upstream syncs here, newest first. Include what changed, why, how it was verified, and any remaining follow-up. This log is for our fork; Git history remains the source of truth for exact diffs.
 
+## 2026-12-22 — Serializd connector in progress
+
+- Added an experimental Tracking settings account form, per-profile protected token storage on Android/iOS, and a persistent completed-episode queue. Passwords are only used for login.
+- Connected the queue to the actual playback completion decision, including external-player completion. Added TMDB show/season/episode resolution and watched writes through the unofficial API.
+- Local compile could not start because downloading Gradle 9.8.2 timed out. Authenticated requests and installation remain unverified. Changes remain local and uncommitted.
+- Remaining work: compile and fix integration errors, verify login/watched writes with a test account, add bounded retry/backoff and explicit retry UI, and implement ratings without overwriting existing Serializd reviews. Diary entries and history import remain planned.
+
 ## 2026-12-21 — Serializd integration plan
 
 - Added `docs/fork/SERIALIZD_PLAN.md` for one-way TV episode watched sync, explicit ratings, and optional diary/backfill stages.

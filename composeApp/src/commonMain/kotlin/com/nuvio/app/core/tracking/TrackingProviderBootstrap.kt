@@ -24,6 +24,7 @@ import com.nuvio.app.features.publicmetadb.PublicMetaDbTracker
 import com.nuvio.app.features.watching.sync.TraktWatchedSyncAdapter
 
 fun ensureTrackingProvidersRegistered() {
+    com.nuvio.app.features.serializd.SerializdTracker.register()
     MdbListTracker.register()
     AniListTracker.register()
     WeTrakrTracker.register()

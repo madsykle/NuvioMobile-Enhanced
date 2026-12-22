@@ -82,6 +82,11 @@ private data class PendingWatchProgressPayload(
     val dirtyProgressKeys: Set<String>,
 )
 
+private data class ResolvedStoredProfileProgress(
+    val entry: WatchProgressEntry,
+    val previousEntries: List<WatchProgressEntry>,
+)
+
 private data class MetadataProviderReadiness(
     val providers: List<AddonManifest>,
 ) {
@@ -285,6 +290,7 @@ object WatchProgressRepository {
     private var deltaInitialized = false
     private val remoteWriteDeduplicator = RemoteProgressWriteDeduplicator()
     internal var syncAdapter: ProgressSyncAdapter = SupabaseProgressSyncAdapter
+    internal var completionSink: WatchProgressCompletionSink = WatchProgressCompletionSink { _, _ -> }
 
     init {
         ensureTrackingProvidersRegistered()
@@ -1431,10 +1437,11 @@ object WatchProgressRepository {
         ).normalizedCompletion()
 
         if (targetProfileId != currentProfileId || ProfileRepository.activeProfileId != targetProfileId) {
-            val resolvedEntry = resolveStoredProfileProgressIdentity(
+            val storedProgress = resolveStoredProfileProgressIdentity(
                 profileId = targetProfileId,
                 entry = candidateEntry,
             )
+            val resolvedEntry = storedProgress.entry
             if (
                 syncRemote &&
                 !remoteWriteDeduplicator.shouldSend(
@@ -1453,10 +1460,18 @@ object WatchProgressRepository {
             if (syncRemote) {
                 pushScrobbleToServer(entry = entry, profileId = targetProfileId)
             }
+            notifyEpisodeCompletion(
+                profileId = targetProfileId,
+                entry = entry,
+                previousEntries = storedProgress.previousEntries,
+                syncRemote = syncRemote,
+            )
             return
         }
 
-        val entry = localEntriesSnapshot().resolveIdentityForUpsert(candidateEntry)
+        val localEntries = localEntriesSnapshot()
+        val entry = localEntries.resolveIdentityForUpsert(candidateEntry)
+        val previousEntries = localEntries + progressProvider?.snapshot()?.entries.orEmpty()
         if (
             syncRemote &&
             !remoteWriteDeduplicator.shouldSend(
@@ -1476,6 +1491,12 @@ object WatchProgressRepository {
             // No duration to sync (MX Player completion): record it like "Mark as watched".
             clearProgress(videoId = entry.videoId, parentMetaId = entry.parentMetaId)
             WatchingActions.onProgressEntryUpdated(entry)
+            notifyEpisodeCompletion(
+                profileId = targetProfileId,
+                entry = entry,
+                previousEntries = previousEntries,
+                syncRemote = syncRemote,
+            )
             return
         }
 
@@ -1497,6 +1518,28 @@ object WatchProgressRepository {
             )
         ) {
             WatchingActions.onProgressEntryUpdated(entry, syncRemote = syncRemote)
+        }
+        notifyEpisodeCompletion(
+            profileId = targetProfileId,
+            entry = entry,
+            previousEntries = previousEntries,
+            syncRemote = syncRemote,
+        )
+    }
+
+    private fun notifyEpisodeCompletion(
+        profileId: Int,
+        entry: WatchProgressEntry,
+        previousEntries: List<WatchProgressEntry>,
+        syncRemote: Boolean,
+    ) {
+        if (!shouldNotifyEpisodeCompletion(entry, previousEntries, syncRemote)) return
+        try {
+            completionSink.onEpisodeCompleted(profileId, entry)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Throwable) {
+            log.e(error) { "Failed to enqueue episode completion" }
         }
     }
 
@@ -1531,7 +1574,7 @@ object WatchProgressRepository {
     private fun resolveStoredProfileProgressIdentity(
         profileId: Int,
         entry: WatchProgressEntry,
-    ): WatchProgressEntry {
+    ): ResolvedStoredProfileProgress {
         flushPendingWrites()
         val payload = WatchProgressStorage.loadPayload(profileId).orEmpty().trim()
         val storedEntries = if (payload.isEmpty()) {
@@ -1539,7 +1582,10 @@ object WatchProgressRepository {
         } else {
             WatchProgressCodec.decodePayload(payload).entries
         }
-        return storedEntries.resolveIdentityForUpsert(entry)
+        return ResolvedStoredProfileProgress(
+            entry = storedEntries.resolveIdentityForUpsert(entry),
+            previousEntries = storedEntries,
+        )
     }
 
     private fun pushScrobbleToServer(entry: WatchProgressEntry, profileId: Int) {

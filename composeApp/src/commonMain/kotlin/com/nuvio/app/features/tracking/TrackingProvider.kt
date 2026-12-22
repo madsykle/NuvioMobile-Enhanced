@@ -22,7 +22,8 @@ enum class TrackingProviderId(
     MDBLIST("mdblist", "MDBList"),
     ANILIST("anilist", "AniList"),
     WETRAKR("wetrakr", "WeTrakr"),
-    PUBLICMETADB("publicmetadb", "PublicMetaDB");
+    PUBLICMETADB("publicmetadb", "PublicMetaDB"),
+    SERIALIZD("serializd", "Serializd");
 
     companion object {
         fun fromStorage(value: String?): TrackingProviderId? =
