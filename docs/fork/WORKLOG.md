@@ -49,3 +49,10 @@ Record completed fork-specific changes and upstream syncs here, newest first. In
 - Added persisted retry attempts with backoff, a five-attempt limit, and a Retry sync action. Completion events remain tied to their playback profile across a profile switch.
 - Committed the work on `serializd-integration` and added an Android Kotlin compile workflow for that branch. This branch does not trigger fork releases.
 - [Android Kotlin compile run 50975127512](https://github.com/madsykle/NuvioMobile-Enhanced/actions/runs/50975127512) passed for commit `90f3179dd`. Authenticated watched writes, rating preservation, and installation remain unverified.
+
+## 2026-12-22 — Device install and agent handoff
+
+- Installed the baseline `fork-arm64-1` APK via `adb -s emulator-5554 install -r`; ADB reported Success. Confirmed installed package `com.madsykle.nuvio`, versionCode `200001`, versionName `1.1.0-beta.9-fork.1`, and primary ABI `arm64-v8a` using dumpsys.
+- This installed APK predates Serializd; authenticated connector testing still requires a new APK from `serializd-integration`.
+- Added `docs/fork/HANDOFF.md` with current branch/commits, verified CI and release links, implementation map, known gaps, environment details, and ordered next actions. Updated AGENTS.md to require reading and refreshing the handoff at session boundaries and during long tasks.
+- Documentation whitespace checks passed. Credentials and private logs are excluded from handoff content.

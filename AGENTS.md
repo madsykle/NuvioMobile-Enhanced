@@ -2,11 +2,15 @@
 
 This checkout is the user's personal fork. Implement requested changes for the fork; an upstream pull request is not the default goal. `CONTRIBUTING.md` describes what the upstream maintainers accept in pull requests, so consult it when the user asks to contribute a change upstream.
 
+## Resume and handoff
+
+Before starting or resuming work, read `docs/fork/HANDOFF.md`, then inspect the current branch, working tree, and recent commits. That file records the active objective, verified results, blockers, and next actions. Update it before ending a session or handing work to another agent; checkpoint early during long tasks so an abrupt limit leaves useful context. Record completed milestones in `docs/fork/WORKLOG.md`. Keep credentials, tokens, private logs, and passwords out of both files. Distinguish implemented, compiled, packaged, installed, and account-tested status.
+
 ## Git remotes and branches
 
 - `origin`: `madsykle/NuvioMobile-Enhanced` (the user's fork).
 - `upstream`: `luqmanfadlli/NuvioMobile-Enhanced` (the Enhanced repository to sync from).
-- The working branch is `madsykle`, tracking `origin/madsykle`; it is the fork's default branch. Verify the current remotes and branch before Git operations; this list records the intended setup.
+- `madsykle` is the fork's default and release branch. Serializd work is currently on `serializd-integration`, tracking `origin/serializd-integration`. Check `docs/fork/HANDOFF.md` and verify Git state before switching branches.
 - Android builds use the fork's application IDs in `androidApp/build.gradle.kts`. Preserve those IDs when merging upstream changes so this fork remains separately installable.
 - For Android CI builds or signing changes, follow `docs/fork/BUILD.md`.
 
